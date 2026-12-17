@@ -5,6 +5,7 @@
 	import Orders from './Orders.svelte'
 	import Positions from './Positions.svelte'
 	import History from './History.svelte'
+	import HistoryExport from './HistoryExport.svelte'
 	import ResizeHandle from '@components/layout/ResizeHandle.svelte'
 
 	import tooltip from '@lib/tooltip'
@@ -190,6 +191,7 @@
 		</div>
 		<div class='tools'>
 			{#if panel == 'history'}
+				<HistoryExport />
 				<a on:click|stopPropagation={() => {showModal('HistoryOrderStatus')}} use:tooltip={{content: 'Filter history'}}>{@html FILTER_ICON}</a>
 			{/if}
 			<a use:tooltip={{content: 'Customize columns'}} on:click|stopPropagation={() => {showModal('CustomizeColumns', {panel, allColumns: allColumns[panel]})}}>{@html TABLE_ICON}</a>
