@@ -67,3 +67,44 @@ export async function getUserHistory(params) {
 
 	return true;
 }
+
+// Fetches a single raw page of history for the CSV export. Does not touch the
+// `history` store, so an export never disturbs the table the user is looking at.
+export async function fetchHistoryPage(params) {
+	const {
+		address: _address,
+		chain = 'arbitrum',
+		sortBy = 'timestamp',
+		sortDirection = 'desc',
+		first = 50,
+		skip = 0,
+		statuses = [],
+		signal
+	} = params || {};
+
+	if (!_address) throw new Error('No wallet connected');
+	const dataEndpoint = getChainData('dataEndpoint');
+	if (!dataEndpoint) throw new Error('Unknown network');
+
+	const query = `chain=${chain}&limit=${first}&skip=${skip}&sortBy=${sortBy}&sortDirection=${sortDirection}&status=${statuses.join(',')}`;
+	let response;
+	try {
+		response = await fetch(`${dataEndpoint}/history/${_address.toLowerCase()}?${query}`, signal ? { signal } : undefined);
+	} catch (e) {
+		if (e && e.name == 'AbortError') throw e;
+		throw new Error('Network error while loading history');
+	}
+	if (!response.ok) {
+		throw new Error(`History request failed (${response.status})`);
+	}
+	let data;
+	try {
+		data = await response.json();
+	} catch (e) {
+		throw new Error('Invalid history response');
+	}
+	if (!Array.isArray(data)) {
+		throw new Error('Invalid history response');
+	}
+	return data;
+}
