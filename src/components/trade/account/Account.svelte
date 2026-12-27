@@ -5,13 +5,14 @@
 	import Orders from './Orders.svelte'
 	import Positions from './Positions.svelte'
 	import History from './History.svelte'
+	import HistoryExport from './HistoryExport.svelte'
 	import ResizeHandle from '@components/layout/ResizeHandle.svelte'
 
 	import tooltip from '@lib/tooltip'
 
 	import { DEFAULT_CHAIN_ID } from '@lib/config'
 	import { TABLE_ICON, FILTER_ICON, XMARK_ICON, TROPHY_ICON } from '@lib/icons'
-	import { address, chainId, ordersSorted, positionsSorted } from '@lib/stores'
+	import { address, chainId, historyOrderStatusToShow, ordersSorted, positionsSorted } from '@lib/stores'
 	import { showModal } from '@lib/ui'
 
 	import { cancelMultipleOrders, getUserOrders } from '@api/orders'
@@ -101,6 +102,8 @@
 	.account-nav {
 		padding: 10px var(--base-padding) 16px;
 		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
 		align-items: center;
 		justify-content: space-between;
 	}
@@ -190,6 +193,11 @@
 		</div>
 		<div class='tools'>
 			{#if panel == 'history'}
+				{#if $address && $chainId == DEFAULT_CHAIN_ID}
+					{#key $address + ':' + $historyOrderStatusToShow.join(',')}
+						<HistoryExport />
+					{/key}
+				{/if}
 				<a on:click|stopPropagation={() => {showModal('HistoryOrderStatus')}} use:tooltip={{content: 'Filter history'}}>{@html FILTER_ICON}</a>
 			{/if}
 			<a use:tooltip={{content: 'Customize columns'}} on:click|stopPropagation={() => {showModal('CustomizeColumns', {panel, allColumns: allColumns[panel]})}}>{@html TABLE_ICON}</a>
